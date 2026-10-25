@@ -151,7 +151,7 @@ static int16_t ECOCALLMETHOD CEcoLab1_9907DB59Factory_Alloc(/* in */ struct IEco
         return ERR_ECO_POINTER;
     }
 
-    if (pIUnknownOuter != 0) {
+    if (pIUnknownOuter != 0 && !IsEqualUGUID(riid, &IID_IEcoUnknown)) {
         return ERR_ECO_NOAGGREGATION;
     }
 
@@ -218,12 +218,13 @@ static int16_t ECOCALLMETHOD CEcoLab1_9907DB59Factory_Alloc(/* in */ struct IEco
     }
 
     /* Getting a pointer to the interface */
-    result = ((IEcoUnknown*)pCObj)->pVTbl->QueryInterface(
-        (IEcoUnknown*)pCObj, riid, ppv);
+    result = ((IEcoUnknown*)&pCObj->m_pVTblInnerUnknown)->pVTbl->QueryInterface(
+        (IEcoUnknown*)&pCObj->m_pVTblInnerUnknown, riid, ppv);
 
 Cleanup:
     if (pCObj != 0) {
-        ((IEcoUnknown*)pCObj)->pVTbl->Release((IEcoUnknown*)pCObj);
+        ((IEcoUnknown*)&pCObj->m_pVTblInnerUnknown)->pVTbl->Release(
+            (IEcoUnknown*)&pCObj->m_pVTblInnerUnknown);
     }
     if (pIMem != 0) {
         pIMem->pVTbl->Release(pIMem);

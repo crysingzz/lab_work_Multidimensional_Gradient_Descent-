@@ -1,0 +1,16 @@
+{
+  "name": "Eco.Calculators",
+  "description": "Project components A, B, C, D, E for ACOM composition",
+  "version": "1.0.0",
+  "components": [
+    {"name": "Eco.Core1", "cid": "000000000000000000000000000000AA"},
+    {"name": "Eco.InterfaceBus1", "cid": "00000000000000000000000042757331"},
+    {"name": "Eco.MemoryManager1", "cid": "0000000000000000000000004D656D31"},
+    {"name": "Eco.CalculatorA", "cid": "C209FA4D8F9F4EEC8E64402D524A7269"},
+    {"name": "Eco.CalculatorB", "cid": "608CE31B7B5348E19B53A4F48E4C142D"},
+    {"name": "Eco.CalculatorC", "cid": "D995D3079C0C4080BD3E8261BE5CD1FB"},
+    {"name": "Eco.CalculatorD", "cid": "000F84EDD5364A7B84E3FA96608FC2DA"},
+    {"name": "Eco.CalculatorE", "cid": "1D0111DEF39F43B5AC5DF26631C3F5E5"}
+  ],
+  "repositories": []
+}

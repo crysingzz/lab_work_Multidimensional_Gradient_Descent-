@@ -10,6 +10,9 @@
 #include "IEcoInterfaceBus1.h"
 #include "IEcoArtificialIntelligence.h"
 #include "IdEcoLab1.h"
+#ifndef LAB76_BASELINE
+#include "EcoCalculatorTestRegistry.h"
+#endif
 
 #define BENCH_DIMENSION 4
 #define BENCH_ITERATIONS 100
@@ -143,6 +146,11 @@ static int16_t ComponentRuns(IEcoUnknown* pIUnk) {
         (voidptr_t*)&pIBus);
     if (result != ERR_ECO_SUCCESS || pIBus == 0) {
         result = 6;
+        goto Cleanup;
+    }
+    result = EcoRegisterTestCalculators(pIBus);
+    if (result != ERR_ECO_SUCCESS) {
+        result = 10;
         goto Cleanup;
     }
     result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoLab1,

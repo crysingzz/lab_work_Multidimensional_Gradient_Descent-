@@ -13,6 +13,7 @@
 #include "IEcoArtificialIntelligence.h"
 #include "IEcoOptimizationTrace.h"
 #include "ErrEcoLab1.h"
+#include "EcoCalculatorTestRegistry.h"
 
 #define TEST_CHECK(condition, code) \
     do { if (!(condition)) { result = (code); goto Cleanup; } } while (0)
@@ -649,6 +650,8 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     result = pISys->pVTbl->QueryInterface(pISys, &IID_IEcoInterfaceBus1,
         (voidptr_t*)&pIBus);
     TEST_CHECK(result == ERR_ECO_SUCCESS && pIBus != 0, 802);
+    result = EcoRegisterTestCalculators(pIBus);
+    TEST_CHECK(result == ERR_ECO_SUCCESS, 840);
     pIFactory = GetIEcoComponentFactoryPtr_72A5C4F19CE74A6B8F1EEE6C9907DB59;
     TEST_CHECK(pIFactory != 0, 803);
     invalidInterface = (voidptr_t)pIFactory;

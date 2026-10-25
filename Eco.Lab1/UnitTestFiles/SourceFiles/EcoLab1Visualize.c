@@ -12,6 +12,7 @@
 #include "IdEcoLab1.h"
 #include "IEcoArtificialIntelligence.h"
 #include "IEcoOptimizationTrace.h"
+#include "EcoCalculatorTestRegistry.h"
 
 #define DEMO_STEPS 6
 #define DEMO_ROWS (DEMO_STEPS + 1)
@@ -372,6 +373,11 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
         (voidptr_t*)&pIBus);
     if (result != ERR_ECO_SUCCESS || pIBus == 0) {
         result = 56;
+        goto Cleanup;
+    }
+    result = EcoRegisterTestCalculators(pIBus);
+    if (result != ERR_ECO_SUCCESS) {
+        result = 60;
         goto Cleanup;
     }
     result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoLab1,

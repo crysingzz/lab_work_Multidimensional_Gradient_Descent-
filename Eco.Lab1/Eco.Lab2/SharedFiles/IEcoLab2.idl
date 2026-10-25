@@ -1,0 +1,16 @@
+/*
+ * <character encoding>UTF-8 with signature</character encoding>
+ * <summary>IEcoLab2</summary>
+ * <description>Arithmetic routed through aggregated Eco.Lab1.</description>
+ * <reference>implement-lab2-acom-composition</reference>
+ * <author>Eco.Lab2 contributors</author>
+ */
+import "IEcoBase1.idl";
+
+[
+    uuid(37F2B6AD-4A30-4CAE-BFCD-5F7BA05058EF)
+]
+interface IEcoLab2 : IEcoUnknown {
+    int16_t Calculate([in] uint32_t operation, [in] double_t a,
+                      [in] double_t b, [out] double_t* outResult);
+};

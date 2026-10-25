@@ -8,6 +8,8 @@
 
 #include "CEcoLab1.h"
 #include "ErrEcoLab1.h"
+#include "IdEcoCalculators.h"
+#include "IEcoInterfaceBus1.h"
 #include <stddef.h>
 
 /* Interface pointers address their vtable fields inside the component. */
@@ -21,31 +23,14 @@ static CEcoLab1_9907DB59* CEcoLab1_FromTrace(IEcoOptimizationTrace* me) {
         offsetof(CEcoLab1_9907DB59, m_pVTblIEcoOptimizationTrace));
 }
 
-static int16_t CEcoLab1_Query(CEcoLab1_9907DB59* pCMe,
-    const UGUID* riid, voidptr_t* ppv) {
-    if (ppv != 0) {
-        *ppv = 0;
-    }
-    if (pCMe == 0 || riid == 0 || ppv == 0) {
-        return ERR_ECO_POINTER;
-    }
-    if (IsEqualUGUID(riid, &IID_IEcoUnknown) ||
-        IsEqualUGUID(riid, &IID_IEcoLab1)) {
-        *ppv = (IEcoLab1*)pCMe;
-    }
-    else if (IsEqualUGUID(riid, &IID_IEcoArtificialIntelligence)) {
-        *ppv = (IEcoArtificialIntelligence*)
-            &pCMe->m_pVTblIEcoArtificialIntelligence;
-    }
-    else if (IsEqualUGUID(riid, &IID_IEcoOptimizationTrace)) {
-        *ppv = (IEcoOptimizationTrace*)
-            &pCMe->m_pVTblIEcoOptimizationTrace;
-    }
-    else {
-        return ERR_ECO_NOINTERFACE;
-    }
-    ((IEcoLab1*)pCMe)->pVTbl->AddRef((IEcoLab1*)pCMe);
-    return ERR_ECO_SUCCESS;
+static CEcoLab1_9907DB59* CEcoLab1_FromY(IEcoCalculatorY* me) {
+    return (CEcoLab1_9907DB59*)((byte_t*)me -
+        offsetof(CEcoLab1_9907DB59, m_pVTblIEcoCalculatorY));
+}
+
+static CEcoLab1_9907DB59* CEcoLab1_FromInner(IEcoUnknown* me) {
+    return (CEcoLab1_9907DB59*)((byte_t*)me -
+        offsetof(CEcoLab1_9907DB59, m_pVTblInnerUnknown));
 }
 
 static uint32_t CEcoLab1_AddRef(CEcoLab1_9907DB59* pCMe) {
@@ -68,17 +53,85 @@ static uint32_t CEcoLab1_Release(CEcoLab1_9907DB59* pCMe) {
     return remaining;
 }
 
+static uint32_t CEcoLab1_AddRefPublic(CEcoLab1_9907DB59* pCMe) {
+    if (pCMe->m_pOuter != 0) {
+        return pCMe->m_pOuter->pVTbl->AddRef(pCMe->m_pOuter);
+    }
+    return CEcoLab1_AddRef(pCMe);
+}
+
+static uint32_t CEcoLab1_ReleasePublic(CEcoLab1_9907DB59* pCMe) {
+    if (pCMe->m_pOuter != 0) {
+        return pCMe->m_pOuter->pVTbl->Release(pCMe->m_pOuter);
+    }
+    return CEcoLab1_Release(pCMe);
+}
+
+static int16_t CEcoLab1_QueryLocal(CEcoLab1_9907DB59* pCMe,
+    const UGUID* riid, voidptr_t* ppv) {
+    if (ppv != 0) {
+        *ppv = 0;
+    }
+    if (pCMe == 0 || riid == 0 || ppv == 0) {
+        return ERR_ECO_POINTER;
+    }
+    if (IsEqualUGUID(riid, &IID_IEcoUnknown) && pCMe->m_pOuter != 0) {
+        *ppv = &pCMe->m_pVTblInnerUnknown;
+        CEcoLab1_AddRef(pCMe);
+        return ERR_ECO_SUCCESS;
+    }
+    if (IsEqualUGUID(riid, &IID_IEcoUnknown) ||
+        IsEqualUGUID(riid, &IID_IEcoLab1)) {
+        *ppv = (IEcoLab1*)pCMe;
+    }
+    else if (IsEqualUGUID(riid, &IID_IEcoArtificialIntelligence)) {
+        *ppv = (IEcoArtificialIntelligence*)
+            &pCMe->m_pVTblIEcoArtificialIntelligence;
+    }
+    else if (IsEqualUGUID(riid, &IID_IEcoOptimizationTrace)) {
+        *ppv = (IEcoOptimizationTrace*)
+            &pCMe->m_pVTblIEcoOptimizationTrace;
+    }
+    else if (IsEqualUGUID(riid, &IID_IEcoCalculatorX)) {
+        return pCMe->m_pAggregatedX->pVTbl->QueryInterface(
+            pCMe->m_pAggregatedX, riid, ppv);
+    }
+    else if (IsEqualUGUID(riid, &IID_IEcoCalculatorY)) {
+        *ppv = &pCMe->m_pVTblIEcoCalculatorY;
+    }
+    else {
+        return ERR_ECO_NOINTERFACE;
+    }
+    CEcoLab1_AddRefPublic(pCMe);
+    return ERR_ECO_SUCCESS;
+}
+
+static int16_t CEcoLab1_QueryPublic(CEcoLab1_9907DB59* pCMe,
+    const UGUID* riid, voidptr_t* ppv) {
+    if (ppv != 0) {
+        *ppv = 0;
+    }
+    if (pCMe == 0 || riid == 0 || ppv == 0) {
+        return ERR_ECO_POINTER;
+    }
+    if (pCMe->m_pOuter != 0) {
+        return pCMe->m_pOuter->pVTbl->QueryInterface(
+            pCMe->m_pOuter, riid, ppv);
+    }
+    return CEcoLab1_QueryLocal(pCMe, riid, ppv);
+}
+
 static int16_t ECOCALLMETHOD CEcoLab1_LegacyQuery(IEcoLab1* me,
     const UGUID* riid, voidptr_t* ppv) {
-    return CEcoLab1_Query((CEcoLab1_9907DB59*)me, riid, ppv);
+    return CEcoLab1_QueryPublic((CEcoLab1_9907DB59*)me, riid, ppv);
 }
 
 static uint32_t ECOCALLMETHOD CEcoLab1_LegacyAddRef(IEcoLab1* me) {
-    return CEcoLab1_AddRef((CEcoLab1_9907DB59*)me);
+    return me != 0 ? CEcoLab1_AddRefPublic((CEcoLab1_9907DB59*)me) : 0;
 }
 
 static uint32_t ECOCALLMETHOD CEcoLab1_LegacyRelease(IEcoLab1* me) {
-    return CEcoLab1_Release((CEcoLab1_9907DB59*)me);
+    return me != 0 ? CEcoLab1_ReleasePublic((CEcoLab1_9907DB59*)me) : 0;
 }
 
 static int16_t ECOCALLMETHOD CEcoLab1_AIQuery(IEcoArtificialIntelligence* me,
@@ -89,21 +142,21 @@ static int16_t ECOCALLMETHOD CEcoLab1_AIQuery(IEcoArtificialIntelligence* me,
         }
         return ERR_ECO_POINTER;
     }
-    return CEcoLab1_Query(CEcoLab1_FromAI(me), riid, ppv);
+    return CEcoLab1_QueryPublic(CEcoLab1_FromAI(me), riid, ppv);
 }
 
 static uint32_t ECOCALLMETHOD CEcoLab1_AIAddRef(IEcoArtificialIntelligence* me) {
     if (me == 0) {
         return 0;
     }
-    return CEcoLab1_AddRef(CEcoLab1_FromAI(me));
+    return CEcoLab1_AddRefPublic(CEcoLab1_FromAI(me));
 }
 
 static uint32_t ECOCALLMETHOD CEcoLab1_AIRelease(IEcoArtificialIntelligence* me) {
     if (me == 0) {
         return 0;
     }
-    return CEcoLab1_Release(CEcoLab1_FromAI(me));
+    return CEcoLab1_ReleasePublic(CEcoLab1_FromAI(me));
 }
 
 static int16_t ECOCALLMETHOD CEcoLab1_TraceQuery(IEcoOptimizationTrace* me,
@@ -114,21 +167,66 @@ static int16_t ECOCALLMETHOD CEcoLab1_TraceQuery(IEcoOptimizationTrace* me,
         }
         return ERR_ECO_POINTER;
     }
-    return CEcoLab1_Query(CEcoLab1_FromTrace(me), riid, ppv);
+    return CEcoLab1_QueryPublic(CEcoLab1_FromTrace(me), riid, ppv);
 }
 
 static uint32_t ECOCALLMETHOD CEcoLab1_TraceAddRef(IEcoOptimizationTrace* me) {
     if (me == 0) {
         return 0;
     }
-    return CEcoLab1_AddRef(CEcoLab1_FromTrace(me));
+    return CEcoLab1_AddRefPublic(CEcoLab1_FromTrace(me));
 }
 
 static uint32_t ECOCALLMETHOD CEcoLab1_TraceRelease(IEcoOptimizationTrace* me) {
     if (me == 0) {
         return 0;
     }
-    return CEcoLab1_Release(CEcoLab1_FromTrace(me));
+    return CEcoLab1_ReleasePublic(CEcoLab1_FromTrace(me));
+}
+
+static int16_t ECOCALLMETHOD CEcoLab1_YQuery(IEcoCalculatorY* me,
+    const UGUID* riid, voidptr_t* ppv) {
+    return CEcoLab1_QueryPublic(me != 0 ? CEcoLab1_FromY(me) : 0, riid, ppv);
+}
+
+static uint32_t ECOCALLMETHOD CEcoLab1_YAddRef(IEcoCalculatorY* me) {
+    return me != 0 ? CEcoLab1_AddRefPublic(CEcoLab1_FromY(me)) : 0;
+}
+
+static uint32_t ECOCALLMETHOD CEcoLab1_YRelease(IEcoCalculatorY* me) {
+    return me != 0 ? CEcoLab1_ReleasePublic(CEcoLab1_FromY(me)) : 0;
+}
+
+static int32_t ECOCALLMETHOD CEcoLab1_YMultiplication(IEcoCalculatorY* me,
+    int16_t a, int16_t b) {
+    CEcoLab1_9907DB59* pCMe;
+    if (me == 0) return 0;
+    pCMe = CEcoLab1_FromY(me);
+    return pCMe->m_pIncludedY->pVTbl->Multiplication(
+        pCMe->m_pIncludedY, a, b);
+}
+
+static int16_t ECOCALLMETHOD CEcoLab1_YDivision(IEcoCalculatorY* me,
+    int16_t a, int16_t b) {
+    CEcoLab1_9907DB59* pCMe;
+    if (me == 0) return 0;
+    pCMe = CEcoLab1_FromY(me);
+    return pCMe->m_pIncludedY->pVTbl->Division(
+        pCMe->m_pIncludedY, a, b);
+}
+
+static int16_t ECOCALLMETHOD CEcoLab1_InnerQuery(IEcoUnknown* me,
+    const UGUID* riid, voidptr_t* ppv) {
+    return CEcoLab1_QueryLocal(me != 0 ? CEcoLab1_FromInner(me) : 0,
+        riid, ppv);
+}
+
+static uint32_t ECOCALLMETHOD CEcoLab1_InnerAddRef(IEcoUnknown* me) {
+    return me != 0 ? CEcoLab1_AddRef(CEcoLab1_FromInner(me)) : 0;
+}
+
+static uint32_t ECOCALLMETHOD CEcoLab1_InnerRelease(IEcoUnknown* me) {
+    return me != 0 ? CEcoLab1_Release(CEcoLab1_FromInner(me)) : 0;
 }
 
 /* Legacy ABI stays at the same VTbl slot; copied text remains object-owned. */
@@ -464,6 +562,8 @@ static int16_t ECOCALLMETHOD CEcoLab1_OptimizeObserved(
 static int16_t ECOCALLMETHOD initCEcoLab1_9907DB59(
     CEcoLab1_9907DB59Ptr_t me, IEcoUnknownPtr_t pIUnkSystem) {
     int16_t result;
+    IEcoInterfaceBus1* pIBus;
+    IEcoUnknown* pController;
     if (me == 0 || pIUnkSystem == 0) {
         return ERR_ECO_POINTER;
     }
@@ -472,7 +572,27 @@ static int16_t ECOCALLMETHOD initCEcoLab1_9907DB59(
     if (result != ERR_ECO_SUCCESS || me->m_pISys == 0) {
         return result != ERR_ECO_SUCCESS ? result : ERR_ECO_NOSYSTEM;
     }
-    return ERR_ECO_SUCCESS;
+    pIBus = 0;
+    result = me->m_pISys->pVTbl->QueryInterface(me->m_pISys,
+        &IID_IEcoInterfaceBus1, (voidptr_t*)&pIBus);
+    if (result != ERR_ECO_SUCCESS || pIBus == 0) {
+        return result != ERR_ECO_SUCCESS ? result : ERR_ECO_NOBUS;
+    }
+    result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoCalculatorE,
+        0, &IID_IEcoCalculatorY, (voidptr_t*)&me->m_pIncludedY);
+    if (result == ERR_ECO_SUCCESS && me->m_pIncludedY == 0) {
+        result = ERR_ECO_COMPONENT_NOTFOUND;
+    }
+    if (result == ERR_ECO_SUCCESS) {
+        pController = me->m_pOuter != 0 ? me->m_pOuter : (IEcoUnknown*)me;
+        result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoCalculatorB,
+            pController, &IID_IEcoUnknown, (voidptr_t*)&me->m_pAggregatedX);
+        if (result == ERR_ECO_SUCCESS && me->m_pAggregatedX == 0) {
+            result = ERR_ECO_COMPONENT_NOTFOUND;
+        }
+    }
+    pIBus->pVTbl->Release(pIBus);
+    return result;
 }
 
 static int16_t ECOCALLMETHOD createCEcoLab1_9907DB59(
@@ -481,9 +601,7 @@ static int16_t ECOCALLMETHOD createCEcoLab1_9907DB59(
     if (me == 0 || pIUnkSystem == 0) {
         return ERR_ECO_POINTER;
     }
-    if (pIUnkOuter != 0) {
-        return ERR_ECO_NOAGGREGATION;
-    }
+    me->m_pOuter = pIUnkOuter;
     return ERR_ECO_SUCCESS;
 }
 
@@ -494,6 +612,12 @@ static void ECOCALLMETHOD deleteCEcoLab1_9907DB59(
         return;
     }
     pIMem = me->m_pIMem;
+    if (me->m_pAggregatedX != 0) {
+        me->m_pAggregatedX->pVTbl->Release(me->m_pAggregatedX);
+    }
+    if (me->m_pIncludedY != 0) {
+        me->m_pIncludedY->pVTbl->Release(me->m_pIncludedY);
+    }
     if (me->m_Name != 0) {
         pIMem->pVTbl->Free(pIMem, me->m_Name);
     }
@@ -526,14 +650,33 @@ static IEcoOptimizationTraceVTbl g_TraceVTbl = {
     CEcoLab1_OptimizeObserved
 };
 
+static IEcoCalculatorYVTbl g_YVTbl = {
+    CEcoLab1_YQuery,
+    CEcoLab1_YAddRef,
+    CEcoLab1_YRelease,
+    CEcoLab1_YMultiplication,
+    CEcoLab1_YDivision
+};
+
+static IEcoUnknownVTbl g_InnerVTbl = {
+    CEcoLab1_InnerQuery,
+    CEcoLab1_InnerAddRef,
+    CEcoLab1_InnerRelease
+};
+
 CEcoLab1_9907DB59 g_xCEcoLab1_9907DB59 = {
     &g_LegacyVTbl,
     &g_AIVTbl,
     &g_TraceVTbl,
+    &g_YVTbl,
+    &g_InnerVTbl,
     initCEcoLab1_9907DB59,
     createCEcoLab1_9907DB59,
     deleteCEcoLab1_9907DB59,
     1,
+    0,
+    0,
+    0,
     0,
     0,
     0
