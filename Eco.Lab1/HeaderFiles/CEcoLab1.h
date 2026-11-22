@@ -21,6 +21,7 @@
 #define __C_ECOLAB1_H__
 
 #include "IEcoLab1.h"
+#include "CEcoLab1ConnectionPoint.h"
 #include "IEcoArtificialIntelligence.h"
 #include "IEcoOptimizationTrace.h"
 #include "CEcoVector.h"
@@ -55,6 +56,8 @@ typedef struct CEcoLab1_9907DB59 {
 
     /* Instance data */
     char_t* m_Name;
+    bool_t m_active;
+    EcoEventState m_events;
 
 } CEcoLab1_9907DB59;
 

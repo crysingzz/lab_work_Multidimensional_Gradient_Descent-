@@ -17,14 +17,16 @@ if rg -n '\b(malloc|free|realloc|calloc|memcpy|memmove|memset|strlen|printf|fpri
 fi
 
 undefined_symbols=$(nm -u \
-    "$output_dir/CEcoVector.o" "$output_dir/CEcoLab1.o" \
+    "$output_dir/CEcoLab1ConnectionPoint.o" "$output_dir/CEcoVector.o" "$output_dir/CEcoLab1.o" \
     "$output_dir/CEcoLab1Factory.o" "$output_dir/EcoLab1Test.o" \
     "$output_dir/EcoLab1BenchmarkComponent.o" \
     "$output_dir/EcoLab1BenchmarkBaseline.o")
-if [ -f "$output_dir/EcoLab1Visualize.o" ]; then
+for name in EcoLab1Events EcoLab1EventsNegative EcoLab1EventsAnimation EcoLab1EventsFailures EcoLab1Visualize; do
+    if [ -f "$output_dir/$name.o" ]; then
     undefined_symbols="$undefined_symbols
-$(nm -u "$output_dir/EcoLab1Visualize.o")"
-fi
+$(nm -u "$output_dir/$name.o")"
+    fi
+done
 if printf '%s\n' "$undefined_symbols" | rg '(^|[[:space:]])_+(malloc|free|realloc|calloc|memcpy|memmove|memset|strlen|printf|fprintf|sprintf|sqrt|fabs|stack_chk_fail|stack_chk_guard)$'; then
     exit 1
 fi

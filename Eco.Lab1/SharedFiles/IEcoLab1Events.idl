@@ -1,0 +1,15 @@
+﻿/*
+ * <character encoding>UTF-8 with signature</character encoding>
+ * <summary>IEcoLab1Events</summary>
+ * <description>Synchronous notifications from the gradient descent publisher.</description>
+ * <reference>add-lab3-optimization-events</reference>
+ * <author>Eco.Lab1 contributors</author>
+ */
+import "IEcoBase1.idl";
+[uuid(73466ACF-D0DA-4D06-B3C0-2E4169A0164A)]
+interface IEcoLab1Events : IEcoUnknown {
+    int16_t OnOptimizationStarted([in] IEcoUnknown* source, [in] uint32_t count,
+        [in] const double_t* weights);
+    int16_t OnIterationCompleted([in] IEcoUnknown* source, [in] uint32_t completedUpdates,
+        [in] uint32_t count, [in] const double_t* weights);
+};

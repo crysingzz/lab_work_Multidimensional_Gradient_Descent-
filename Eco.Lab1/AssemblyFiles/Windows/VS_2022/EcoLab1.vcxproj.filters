@@ -29,10 +29,16 @@
     <ClInclude Include="..\..\..\SharedFiles\IEcoLab1.h">
       <Filter>Shared Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\SharedFiles\IEcoLab1Events.h">
+      <Filter>Shared Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\SharedFiles\IdEcoLab1.h">
       <Filter>Shared Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\HeaderFiles\CEcoLab1.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\HeaderFiles\CEcoLab1ConnectionPoint.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\HeaderFiles\CEcoLab1Factory.h">
@@ -41,6 +47,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\SourceFiles\CEcoLab1.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\SourceFiles\CEcoVector.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\SourceFiles\CEcoLab1ConnectionPoint.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\SourceFiles\CEcoLab1Factory.c">

@@ -47,6 +47,9 @@
 #define ERR_ECOLAB1_NONFINITE 1103
 /* A finite-difference probe or denominator cannot be represented. */
 #define ERR_ECOLAB1_NUMERIC_ERROR 1104
+#define ERR_ECOLAB1_OPTIMIZATION_ACTIVE 1110
+#define ERR_ECOLAB1_COOKIE_EXHAUSTED 1111
+#define ECO_LAB1_ENUM_PARTIAL 1
 
 
 #endif /* __ERR_ECOLAB1_H__ */

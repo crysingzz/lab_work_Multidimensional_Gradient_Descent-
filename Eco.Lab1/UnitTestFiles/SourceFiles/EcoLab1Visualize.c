@@ -16,7 +16,7 @@
 #define DEMO_STEPS 6
 #define DEMO_ROWS (DEMO_STEPS + 1)
 #define DEMO_MAX_WEIGHTS 10
-#define DEMO_TEXT_CAPACITY 8192
+#include "../HeaderFiles/EcoDemoText.h"
 
 typedef struct DemoLossContext {
     uint32_t kind;
@@ -28,12 +28,6 @@ typedef struct DemoTrace {
     uint32_t rows;
     double_t weights[DEMO_ROWS][DEMO_MAX_WEIGHTS];
 } DemoTrace;
-
-typedef struct DemoText {
-    char_t data[DEMO_TEXT_CAPACITY];
-    uint32_t length;
-    bool_t failed;
-} DemoText;
 
 static double_t AbsValue(double_t value) {
     return value < 0.0 ? -value : value;
@@ -97,62 +91,6 @@ static int16_t ECOCALLMETHOD SaveSnapshot(const double_t* weights,
     }
     ++pTrace->rows;
     return ERR_ECO_SUCCESS;
-}
-
-static void AppendChar(DemoText* pText, char_t value) {
-    if (pText->length + 1 >= DEMO_TEXT_CAPACITY) {
-        pText->failed = 1;
-        return;
-    }
-    pText->data[pText->length] = value;
-    ++pText->length;
-}
-
-static void AppendText(DemoText* pText, const char_t* value) {
-    uint32_t index;
-    for (index = 0; value[index] != 0; ++index) {
-        AppendChar(pText, value[index]);
-    }
-}
-
-static void AppendUnsigned(DemoText* pText, uint32_t value) {
-    char_t reversed[10];
-    uint32_t count;
-    count = 0;
-    do {
-        reversed[count] = (char_t)('0' + value % 10);
-        value /= 10;
-        ++count;
-    } while (value != 0);
-    while (count != 0) {
-        --count;
-        AppendChar(pText, reversed[count]);
-    }
-}
-
-/* The fixed examples stay in a small range; six decimals are for display only. */
-static void AppendFixed6(DemoText* pText, double_t value) {
-    uint32_t scaled;
-    uint32_t fraction;
-    uint32_t divisor;
-    if (value < 0.0) {
-        AppendChar(pText, '-');
-        value = -value;
-    }
-    if (value > 4000.0) {
-        pText->failed = 1;
-        return;
-    }
-    scaled = (uint32_t)(value * 1000000.0 + 0.5);
-    AppendUnsigned(pText, scaled / 1000000);
-    AppendChar(pText, '.');
-    fraction = scaled % 1000000;
-    divisor = 100000;
-    while (divisor != 0) {
-        AppendChar(pText, (char_t)('0' + fraction / divisor));
-        fraction %= divisor;
-        divisor /= 10;
-    }
 }
 
 /* Keep every nonnegative loss right-aligned in a ten-character column. */

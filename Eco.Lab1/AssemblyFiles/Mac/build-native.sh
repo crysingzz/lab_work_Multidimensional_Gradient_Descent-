@@ -12,8 +12,9 @@ mkdir -p "$output_dir"
 clang $common_flags $include_flags -c "$project_dir/SourceFiles/CEcoVector.c" -o "$output_dir/CEcoVector.o"
 clang $common_flags $include_flags -c "$project_dir/SourceFiles/CEcoLab1.c" -o "$output_dir/CEcoLab1.o"
 clang $common_flags $include_flags -c "$project_dir/SourceFiles/CEcoLab1Factory.c" -o "$output_dir/CEcoLab1Factory.o"
+clang $common_flags $include_flags -c "$project_dir/SourceFiles/CEcoLab1ConnectionPoint.c" -o "$output_dir/CEcoLab1ConnectionPoint.o"
 ar rcs "$output_dir/lib72A5C4F19CE74A6B8F1EEE6C9907DB59.a" \
-    "$output_dir/CEcoVector.o" "$output_dir/CEcoLab1.o" "$output_dir/CEcoLab1Factory.o"
+    "$output_dir/CEcoLab1ConnectionPoint.o" "$output_dir/CEcoVector.o" "$output_dir/CEcoLab1.o" "$output_dir/CEcoLab1Factory.o"
 clang $common_flags $include_flags -c "$project_dir/UnitTestFiles/SourceFiles/EcoLab1.c" \
     -o "$output_dir/EcoLab1Test.o"
 clang -arch arm64 -o "$output_dir/EcoLab1Test" "$output_dir/EcoLab1Test.o" \
