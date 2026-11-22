@@ -22,14 +22,6 @@
     {
       "name": "Eco.System1",
       "cid": "00000000000000000000000000000100"
-    },
-    {
-      "name": "Eco.CalculatorE",
-      "cid": "1D0111DEF39F43B5AC5DF26631C3F5E5"
-    },
-    {
-      "name": "Eco.CalculatorB",
-      "cid": "608CE31B7B5348E19B53A4F48E4C142D"
     }
   ],
   "repositories": []
