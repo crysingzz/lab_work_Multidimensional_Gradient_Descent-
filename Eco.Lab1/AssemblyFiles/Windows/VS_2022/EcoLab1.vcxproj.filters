@@ -26,7 +26,7 @@
     <ClInclude Include="..\..\..\SharedFiles\ErrEcoLab1.h">
       <Filter>Shared Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\SharedFiles\IEcoLab1.h">
+    <ClInclude Include="..\..\..\SharedFiles\IEcoArtificialIntelligence.h">
       <Filter>Shared Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\SharedFiles\IEcoLab1Events.h">
@@ -41,6 +41,12 @@
     <ClInclude Include="..\..\..\HeaderFiles\CEcoLab1ConnectionPoint.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\HeaderFiles\CEcoLab1EnumConnectionPoints.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\HeaderFiles\CEcoLab1EnumConnections.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\HeaderFiles\CEcoLab1Factory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -53,6 +59,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\SourceFiles\CEcoLab1ConnectionPoint.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\SourceFiles\CEcoLab1EnumConnectionPoints.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\SourceFiles\CEcoLab1EnumConnections.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\SourceFiles\CEcoLab1Factory.c">

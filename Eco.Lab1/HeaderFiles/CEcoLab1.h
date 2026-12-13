@@ -20,11 +20,10 @@
 #ifndef __C_ECOLAB1_H__
 #define __C_ECOLAB1_H__
 
-#include "IEcoLab1.h"
-#include "CEcoLab1ConnectionPoint.h"
 #include "IEcoArtificialIntelligence.h"
 #include "IEcoOptimizationTrace.h"
 #include "CEcoVector.h"
+#include "CEcoLab1ConnectionPoint.h"
 #include "IEcoSystem1.h"
 #include "IdEcoMemoryManager1.h"
 
@@ -32,10 +31,11 @@ typedef struct CEcoLab1_9907DB59* CEcoLab1_9907DB59Ptr_t;
 
 typedef struct CEcoLab1_9907DB59 {
 
-    /* IEcoLab1 interface function table */
-    IEcoLab1VTbl* m_pVTblIEcoLab1;
     IEcoArtificialIntelligenceVTbl* m_pVTblIEcoArtificialIntelligence;
     IEcoOptimizationTraceVTbl* m_pVTblIEcoOptimizationTrace;
+    IEcoConnectionPointContainer container;
+    CEcoLab1ConnectionPoint m_connectionPoint;
+    int16_t (ECOCALLMETHOD *Fire_OnIterationCompleted)(CEcoLab1_9907DB59Ptr_t me, uint32_t step, double_t weight);
 
     /* Instance initialization */
     int16_t (ECOCALLMETHOD *Init)(/*in*/ CEcoLab1_9907DB59Ptr_t pCMe, /* in */ IEcoUnknownPtr_t pIUnkSystem);
@@ -53,11 +53,6 @@ typedef struct CEcoLab1_9907DB59 {
 
     /* System interface */
     IEcoSystem1* m_pISys;
-
-    /* Instance data */
-    char_t* m_Name;
-    bool_t m_active;
-    EcoEventState m_events;
 
 } CEcoLab1_9907DB59;
 

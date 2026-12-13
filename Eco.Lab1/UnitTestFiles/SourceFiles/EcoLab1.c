@@ -9,10 +9,10 @@
 #include "IEcoSystem1.h"
 #include "IEcoInterfaceBus1.h"
 #include "IdEcoLab1.h"
-#include "IEcoLab1.h"
 #include "IEcoArtificialIntelligence.h"
 #include "IEcoOptimizationTrace.h"
 #include "ErrEcoLab1.h"
+#include "../HeaderFiles/CEcoLab1Sink.h"
 
 #define TEST_CHECK(condition, code) \
     do { if (!(condition)) { result = (code); goto Cleanup; } } while (0)
@@ -400,7 +400,7 @@ static int16_t ECOCALLMETHOD TraceWithoutContext(const double_t* weights,
 }
 
 static int16_t TestTrace(IEcoArtificialIntelligence* pIAI,
-    IEcoOptimizationTrace* pITrace) {
+    IEcoOptimizationTrace* pITrace, CEcoLab1Sink* sink) {
     IEcoVector* pIInitial = 0;
     IEcoVector* pIZero = 0;
     IEcoVector* pIBase = 0;
@@ -423,9 +423,11 @@ static int16_t TestTrace(IEcoArtificialIntelligence* pIAI,
     InitTrace(&trace);
     result = pIAI->pVTbl->CreateVector(pIAI, 1, &initial, &pIInitial);
     TEST_CHECK(result == ERR_ECO_SUCCESS && pIInitial != 0, 901);
+    TEST_CHECK(sink->Advise(sink, pIAI) == 0, 914);
     result = pIAI->pVTbl->Optimize(pIAI, pIInitial,
         QuadraticLoss, &lossContext, 0.1, 3, 0.00001, 0.0,
         &pIBase, &baseIterations, &baseConverged, &baseLoss);
+    TEST_CHECK(sink->Unadvise(sink, pIAI) == 0, 915);
     TEST_CHECK(result == ERR_ECO_SUCCESS && pIBase != 0 &&
         baseIterations == 3 && !baseConverged && lossContext.calls == 7, 902);
     lossContext.calls = 0;
@@ -448,6 +450,7 @@ static int16_t TestTrace(IEcoArtificialIntelligence* pIAI,
     TEST_CHECK(pIBase->pVTbl->GetValue(pIBase, 0, &value) ==
         ERR_ECO_SUCCESS && TestNear(value, trace.snapshots[3],
         0.000000001), 906);
+    TEST_CHECK(sink->m_lastStep == baseIterations && TestNear(sink->m_lastWeight, value, 0.000000001), 916);
     pIObserved->pVTbl->Release(pIObserved);
     pIObserved = 0;
     result = pIAI->pVTbl->CreateVector(pIAI, 1, &zero, &pIZero);
@@ -618,23 +621,18 @@ Cleanup:
 int16_t EcoMain(IEcoUnknown* pIUnk) {
     IEcoSystem1* pISys = 0;
     IEcoInterfaceBus1* pIBus = 0;
-    IEcoLab1* pILegacy = 0;
-    IEcoLab1* pILegacyAgain = 0;
     IEcoArtificialIntelligence* pIAI = 0;
     IEcoArtificialIntelligence* pIAISelf = 0;
-    IEcoArtificialIntelligence* pIAIDirect = 0;
     IEcoArtificialIntelligence* pIAIFromTrace = 0;
     IEcoOptimizationTrace* pITrace = 0;
     IEcoOptimizationTrace* pITraceSelf = 0;
     IEcoOptimizationTrace* pITraceDirect = 0;
-    IEcoLab1* pILegacyFromTrace = 0;
     IEcoUnknown* pICanonical1 = 0;
-    IEcoUnknown* pICanonical2 = 0;
     IEcoUnknown* pICanonicalTrace = 0;
     IEcoComponentFactory* pIFactory;
     voidptr_t invalidInterface;
-    char_t legacyName[4];
-    char_t* legacyCopy;
+    IEcoMemoryAllocator1* pIMem = 0;
+    IEcoLab1Events* pIEcoLab1Sink = 0;
     double_t infinity;
     double_t notNumber;
     volatile double_t huge;
@@ -658,52 +656,31 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
         (IEcoUnknown*)pIFactory);
     TEST_CHECK(result == ERR_ECO_SUCCESS, 804);
     result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoLab1,
-        0, &IID_IEcoLab1, (voidptr_t*)&pILegacy);
-    TEST_CHECK(result == ERR_ECO_SUCCESS && pILegacy != 0, 806);
-    legacyName[0] = 'L';
-    legacyName[1] = '7';
-    legacyName[2] = '6';
-    legacyName[3] = 0;
-    legacyCopy = 0;
-    TEST_CHECK(pILegacy->pVTbl->MyFunction(pILegacy, legacyName,
-        &legacyCopy) == ERR_ECO_SUCCESS && legacyCopy != 0 &&
-        legacyCopy[0] == 'L' && legacyCopy[1] == '7' &&
-        legacyCopy[2] == '6' && legacyCopy[3] == 0, 823);
-    invalidInterface = (voidptr_t)pILegacy;
-    TEST_CHECK(pILegacy->pVTbl->QueryInterface(pILegacy, &CID_EcoLab1,
+        0, &IID_IEcoArtificialIntelligence, (voidptr_t*)&pIAI);
+    TEST_CHECK(result == ERR_ECO_SUCCESS && pIAI != 0, 806);
+    invalidInterface = (voidptr_t)pIAI;
+    TEST_CHECK(pIAI->pVTbl->QueryInterface(pIAI, &CID_EcoLab1,
         &invalidInterface) == ERR_ECO_NOINTERFACE &&
         invalidInterface == 0, 824);
-    invalidInterface = (voidptr_t)pILegacy;
-    TEST_CHECK(pILegacy->pVTbl->QueryInterface(pILegacy, 0,
+    invalidInterface = (voidptr_t)pIAI;
+    TEST_CHECK(pIAI->pVTbl->QueryInterface(pIAI, 0,
         &invalidInterface) == ERR_ECO_POINTER && invalidInterface == 0, 825);
-    invalidInterface = (voidptr_t)pILegacy;
+    invalidInterface = (voidptr_t)pIAI;
     TEST_CHECK(pIFactory->pVTbl->Alloc(pIFactory, pIUnk, pIUnk,
         &IID_IEcoArtificialIntelligence, &invalidInterface) ==
         ERR_ECO_NOAGGREGATION && invalidInterface == 0, 826);
-    invalidInterface = (voidptr_t)pILegacy;
+    invalidInterface = (voidptr_t)pIAI;
     TEST_CHECK(pIFactory->pVTbl->Alloc(pIFactory, pIUnk, 0,
         &CID_EcoLab1, &invalidInterface) == ERR_ECO_NOINTERFACE &&
         invalidInterface == 0, 827);
-    result = pILegacy->pVTbl->QueryInterface(pILegacy,
-        &IID_IEcoArtificialIntelligence, (voidptr_t*)&pIAI);
-    TEST_CHECK(result == ERR_ECO_SUCCESS && pIAI != 0, 807);
     result = pIAI->pVTbl->QueryInterface(pIAI,
         &IID_IEcoArtificialIntelligence, (voidptr_t*)&pIAISelf);
     TEST_CHECK(result == ERR_ECO_SUCCESS && pIAISelf == pIAI, 828);
-    result = pIAI->pVTbl->QueryInterface(pIAI, &IID_IEcoLab1,
-        (voidptr_t*)&pILegacyAgain);
-    TEST_CHECK(result == ERR_ECO_SUCCESS && pILegacyAgain == pILegacy, 808);
-    result = pILegacy->pVTbl->QueryInterface(pILegacy, &IID_IEcoUnknown,
+    result = pIAI->pVTbl->QueryInterface(pIAI, &IID_IEcoUnknown,
         (voidptr_t*)&pICanonical1);
     TEST_CHECK(result == ERR_ECO_SUCCESS, 809);
-    result = pIAI->pVTbl->QueryInterface(pIAI, &IID_IEcoUnknown,
-        (voidptr_t*)&pICanonical2);
-    TEST_CHECK(result == ERR_ECO_SUCCESS && pICanonical2 == pICanonical1, 810);
     refCount = pIAI->pVTbl->AddRef(pIAI);
     TEST_CHECK(pIAI->pVTbl->Release(pIAI) + 1 == refCount, 811);
-    result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoLab1,
-        0, &IID_IEcoArtificialIntelligence, (voidptr_t*)&pIAIDirect);
-    TEST_CHECK(result == ERR_ECO_SUCCESS && pIAIDirect != 0, 812);
     result = pIAI->pVTbl->QueryInterface(pIAI,
         &IID_IEcoOptimizationTrace, (voidptr_t*)&pITrace);
     TEST_CHECK(result == ERR_ECO_SUCCESS && pITrace != 0, 830);
@@ -716,9 +693,6 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     result = pITrace->pVTbl->QueryInterface(pITrace,
         &IID_IEcoArtificialIntelligence, (voidptr_t*)&pIAIFromTrace);
     TEST_CHECK(result == ERR_ECO_SUCCESS && pIAIFromTrace == pIAI, 832);
-    result = pITrace->pVTbl->QueryInterface(pITrace,
-        &IID_IEcoLab1, (voidptr_t*)&pILegacyFromTrace);
-    TEST_CHECK(result == ERR_ECO_SUCCESS && pILegacyFromTrace == pILegacy, 833);
     result = pITrace->pVTbl->QueryInterface(pITrace,
         &IID_IEcoUnknown, (voidptr_t*)&pICanonicalTrace);
     TEST_CHECK(result == ERR_ECO_SUCCESS &&
@@ -736,7 +710,14 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     TEST_CHECK(TestStopping(pIAI) == ERR_ECO_SUCCESS, 818);
     TEST_CHECK(TestSimultaneous(pIAI) == ERR_ECO_SUCCESS, 819);
     TEST_CHECK(TestFailures(pIAI, infinity, notNumber) == ERR_ECO_SUCCESS, 820);
-    TEST_CHECK(TestTrace(pIAI, pITrace) == ERR_ECO_SUCCESS, 836);
+    result = pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoMemoryManager1, 0, &IID_IEcoMemoryAllocator1, (void**) &pIMem);
+    TEST_CHECK(result == 0 && pIMem, 837);
+    result = createCEcoLab1Sink(pIMem, &pIEcoLab1Sink);
+    pIMem->pVTbl->Release(pIMem);
+    TEST_CHECK(result == 0 && pIEcoLab1Sink, 838);
+    result = TestTrace(pIAI, pITrace, (CEcoLab1Sink*)pIEcoLab1Sink);
+    pIEcoLab1Sink->pVTbl->Release(pIEcoLab1Sink);
+    TEST_CHECK(result == ERR_ECO_SUCCESS, 836);
     result = ERR_ECO_SUCCESS;
 Cleanup:
     if (pITraceSelf != 0) {
@@ -744,9 +725,6 @@ Cleanup:
     }
     if (pICanonicalTrace != 0) {
         pICanonicalTrace->pVTbl->Release(pICanonicalTrace);
-    }
-    if (pILegacyFromTrace != 0) {
-        pILegacyFromTrace->pVTbl->Release(pILegacyFromTrace);
     }
     if (pIAIFromTrace != 0) {
         pIAIFromTrace->pVTbl->Release(pIAIFromTrace);
@@ -760,23 +738,11 @@ Cleanup:
     if (pITrace != 0) {
         pITrace->pVTbl->Release(pITrace);
     }
-    if (pIAIDirect != 0) {
-        pIAIDirect->pVTbl->Release(pIAIDirect);
-    }
-    if (pICanonical2 != 0) {
-        pICanonical2->pVTbl->Release(pICanonical2);
-    }
     if (pICanonical1 != 0) {
         pICanonical1->pVTbl->Release(pICanonical1);
     }
-    if (pILegacyAgain != 0) {
-        pILegacyAgain->pVTbl->Release(pILegacyAgain);
-    }
     if (pIAI != 0) {
         pIAI->pVTbl->Release(pIAI);
-    }
-    if (pILegacy != 0) {
-        pILegacy->pVTbl->Release(pILegacy);
     }
     if (pIBus != 0) {
         pIBus->pVTbl->Release(pIBus);

@@ -3,7 +3,7 @@
   "appType": "Component",
   "options": {
     "postfixNamespace": true,
-    "connectionPoints": false,
+    "connectionPoints": true,
     "aggregationInner": false,
     "aggregationOuter": false,
     "containmentOuter": false,

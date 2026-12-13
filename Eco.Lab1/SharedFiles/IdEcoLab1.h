@@ -25,7 +25,7 @@
 #define __ID_ECOLAB1_H__
 
 #include "IEcoBase1.h"
-#include "IEcoLab1.h"
+#include "IEcoArtificialIntelligence.h"
 
 /* EcoLab1 CID = {72A5C4F1-9CE7-4A6B-8F1E-EE6C9907DB59} */
 #ifndef __CID_EcoLab1

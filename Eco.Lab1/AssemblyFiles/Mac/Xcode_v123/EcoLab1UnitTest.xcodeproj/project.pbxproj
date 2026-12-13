@@ -10,6 +10,7 @@
 		01C7120227F20DF800AE9906 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7120127F20DF800AE9906 /* Cocoa.framework */; };
 		01C7120427F20E0F00AE9906 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7120327F20E0F00AE9906 /* Foundation.framework */; };
 		01C7120F27F20FD800AE9906 /* EcoLab1.c in Sources */ = {isa = PBXBuildFile; fileRef = 01C7120D27F20FD800AE9906 /* EcoLab1.c */; };
+		AB3000000000000000000015 /* CEcoLab1Sink.c in Sources */ = {isa = PBXBuildFile; fileRef = AB3000000000000000000014 /* CEcoLab1Sink.c */; };
 		01C7121E27F2119C00AE9906 /* lib00000000000000000000000053595333.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7121D27F2119C00AE9906 /* lib00000000000000000000000053595333.a */; };
 		01C7122127F211C900AE9906 /* lib00000000000000000000000046534D31.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7122027F211C900AE9906 /* lib00000000000000000000000046534D31.a */; };
 		01C7122327F211DC00AE9906 /* lib00000000000000000000000042757331.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7122227F211DC00AE9906 /* lib00000000000000000000000042757331.a */; };
@@ -34,6 +35,7 @@
 		01C7120127F20DF800AE9906 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		01C7120327F20E0F00AE9906 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		01C7120D27F20FD800AE9906 /* EcoLab1.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = EcoLab1.c; path = ../../../UnitTestFiles/SourceFiles/EcoLab1.c; sourceTree = "<group>"; };
+		AB3000000000000000000014 /* CEcoLab1Sink.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = CEcoLab1Sink.c; path = ../../../UnitTestFiles/SourceFiles/CEcoLab1Sink.c; sourceTree = "<group>"; };
 		01C7121927F2117100AE9906 /* BuildFiles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BuildFiles; path = ../../../../Eco.System1/BuildFiles; sourceTree = "<group>"; };
 		01C7121D27F2119C00AE9906 /* lib00000000000000000000000053595333.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = lib00000000000000000000000053595333.a; path = "../../../../Eco.System1/BuildFiles/Mac/arm64/StaticRelease/lib00000000000000000000000053595333.a"; sourceTree = "<group>"; };
 		01C7122027F211C900AE9906 /* lib00000000000000000000000046534D31.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = lib00000000000000000000000046534D31.a; path = "../../../../Eco.FileSystemManagement1/BuildFiles/Mac/arm64/StaticRelease/lib00000000000000000000000046534D31.a"; sourceTree = "<group>"; };
@@ -98,6 +100,7 @@
 			isa = PBXGroup;
 			children = (
 				01C7120D27F20FD800AE9906 /* EcoLab1.c */,
+				AB3000000000000000000014 /* CEcoLab1Sink.c */,
 			);
 			name = "Source Files";
 			sourceTree = "<group>";
@@ -173,6 +176,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				01C7120F27F20FD800AE9906 /* EcoLab1.c in Sources */,
+				AB3000000000000000000015 /* CEcoLab1Sink.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

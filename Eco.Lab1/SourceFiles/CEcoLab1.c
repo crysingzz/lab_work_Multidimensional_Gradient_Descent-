@@ -1,12 +1,14 @@
 ﻿/*
  * <character encoding>UTF-8 with signature</character encoding>
  * <summary>CEcoLab1_9907DB59</summary>
- * <description>ACOM gradient descent with a preserved legacy interface.</description>
- * <reference>IEcoArtificialIntelligence.idl; IEcoLab1.h</reference>
+ * <description>ACOM gradient descent.</description>
+ * <reference>IEcoArtificialIntelligence.idl</reference>
  * <author>Eco.Lab1 contributors</author>
  */
 
 #include "CEcoLab1.h"
+#include "CEcoLab1EnumConnectionPoints.h"
+#include "IEcoLab1Events.h"
 #include "ErrEcoLab1.h"
 #include <stddef.h>
 
@@ -30,24 +32,20 @@ static int16_t CEcoLab1_Query(CEcoLab1_9907DB59* pCMe,
         return ERR_ECO_POINTER;
     }
     if (IsEqualUGUID(riid, &IID_IEcoUnknown) ||
-        IsEqualUGUID(riid, &IID_IEcoLab1)) {
-        *ppv = (IEcoLab1*)pCMe;
-    }
-    else if (IsEqualUGUID(riid, &IID_IEcoConnectionPointContainer)) {
-        *ppv = &pCMe->m_events.container;
-    }
-    else if (IsEqualUGUID(riid, &IID_IEcoArtificialIntelligence)) {
-        *ppv = (IEcoArtificialIntelligence*)
-            &pCMe->m_pVTblIEcoArtificialIntelligence;
+        IsEqualUGUID(riid, &IID_IEcoArtificialIntelligence)) {
+        *ppv = &pCMe->m_pVTblIEcoArtificialIntelligence;
     }
     else if (IsEqualUGUID(riid, &IID_IEcoOptimizationTrace)) {
         *ppv = (IEcoOptimizationTrace*)
             &pCMe->m_pVTblIEcoOptimizationTrace;
     }
+    else if (IsEqualUGUID(riid, &IID_IEcoConnectionPointContainer)) {
+        *ppv = &pCMe->container;
+    }
     else {
         return ERR_ECO_NOINTERFACE;
     }
-    ((IEcoLab1*)pCMe)->pVTbl->AddRef((IEcoLab1*)pCMe);
+    pCMe->m_pVTblIEcoArtificialIntelligence->AddRef((IEcoArtificialIntelligence*)pCMe);
     return ERR_ECO_SUCCESS;
 }
 
@@ -69,19 +67,6 @@ static uint32_t CEcoLab1_Release(CEcoLab1_9907DB59* pCMe) {
         pCMe->Delete(pCMe);
     }
     return remaining;
-}
-
-static int16_t ECOCALLMETHOD CEcoLab1_LegacyQuery(IEcoLab1* me,
-    const UGUID* riid, voidptr_t* ppv) {
-    return CEcoLab1_Query((CEcoLab1_9907DB59*)me, riid, ppv);
-}
-
-static uint32_t ECOCALLMETHOD CEcoLab1_LegacyAddRef(IEcoLab1* me) {
-    return CEcoLab1_AddRef((CEcoLab1_9907DB59*)me);
-}
-
-static uint32_t ECOCALLMETHOD CEcoLab1_LegacyRelease(IEcoLab1* me) {
-    return CEcoLab1_Release((CEcoLab1_9907DB59*)me);
 }
 
 static int16_t ECOCALLMETHOD CEcoLab1_AIQuery(IEcoArtificialIntelligence* me,
@@ -134,37 +119,86 @@ static uint32_t ECOCALLMETHOD CEcoLab1_TraceRelease(IEcoOptimizationTrace* me) {
     return CEcoLab1_Release(CEcoLab1_FromTrace(me));
 }
 
-/* Legacy ABI stays at the same VTbl slot; copied text remains object-owned. */
-static int16_t ECOCALLMETHOD CEcoLab1_MyFunction(IEcoLab1* me,
-    char_t* Name, char_t** copyName) {
-    CEcoLab1_9907DB59* pCMe = (CEcoLab1_9907DB59*)me;
-    char_t* copy;
-    uint32_t length;
-    uint32_t i;
-    if (me == 0 || Name == 0 || copyName == 0) {
+static CEcoLab1_9907DB59* CEcoLab1_FromContainer(IEcoConnectionPointContainer* me) {
+    return me ? (CEcoLab1_9907DB59*)((unsigned char*)me -
+        offsetof(CEcoLab1_9907DB59, container)) : 0;
+}
+
+static int16_t ECOCALLMETHOD ContainerQuery(IEcoConnectionPointContainer* me,
+    const UGUID* iid, voidptr_t* out) {
+    return CEcoLab1_Query(CEcoLab1_FromContainer(me), iid, out);
+}
+
+static uint32_t ECOCALLMETHOD ContainerAddRef(IEcoConnectionPointContainer* me) {
+    return CEcoLab1_AddRef(CEcoLab1_FromContainer(me));
+}
+
+static uint32_t ECOCALLMETHOD ContainerRelease(IEcoConnectionPointContainer* me) {
+    return CEcoLab1_Release(CEcoLab1_FromContainer(me));
+}
+
+static int16_t ECOCALLMETHOD ContainerEnum(IEcoConnectionPointContainer* me,
+    IEcoEnumConnectionPoints** out) {
+    CEcoLab1_9907DB59* owner = CEcoLab1_FromContainer(me);
+    if (!out) {
         return ERR_ECO_POINTER;
     }
-    *copyName = 0;
-    length = 0;
-    while (Name[length] != 0) {
-        if (length == (uint32_t)~(uint32_t)0 - 1) {
-            return ERR_ECOLAB1_INVALID_ARGUMENT;
-        }
-        ++length;
+    *out = 0;
+    if (!owner) {
+        return ERR_ECO_POINTER;
     }
-    copy = (char_t*)pCMe->m_pIMem->pVTbl->Alloc(pCMe->m_pIMem, length + 1);
-    if (copy == 0) {
-        return ERR_ECO_OUTOFMEMORY;
+    return EcoLab1EnumConnectionPoints(owner->m_pIMem, &owner->m_connectionPoint.point, out);
+}
+
+static int16_t ECOCALLMETHOD ContainerFind(IEcoConnectionPointContainer* me,
+    const UGUID* iid, IEcoConnectionPoint** out) {
+    if (!out) {
+        return ERR_ECO_POINTER;
     }
-    for (i = 0; i <= length; ++i) {
-        copy[i] = Name[i];
+    *out = 0;
+    if (!me || !iid) {
+        return ERR_ECO_POINTER;
     }
-    if (pCMe->m_Name != 0) {
-        pCMe->m_pIMem->pVTbl->Free(pCMe->m_pIMem, pCMe->m_Name);
+    if (!IsEqualUGUID(iid, &IID_IEcoLab1Events)) {
+        return ERR_ECO_NOINTERFACE;
     }
-    pCMe->m_Name = copy;
-    *copyName = copy;
+    *out = &CEcoLab1_FromContainer(me)->m_connectionPoint.point;
+    (*out)->pVTbl->AddRef(*out);
     return ERR_ECO_SUCCESS;
+}
+
+static IEcoConnectionPointContainerVTbl g_ContainerVTbl = {
+    ContainerQuery, ContainerAddRef, ContainerRelease, ContainerEnum, ContainerFind
+};
+
+static int16_t ECOCALLMETHOD CEcoLab1_9907DB59_IEcoLab1Events_Fire_OnIterationCompleted(
+    CEcoLab1_9907DB59Ptr_t me, uint32_t step, double_t weight) {
+    IEcoConnectionPoint* point;
+    int16_t result;
+    IEcoEnumConnections* pEnum = 0;
+    IEcoLab1Events* pIEvents = 0;
+    EcoConnectionData cd;
+    if (!me) {
+        return ERR_ECO_POINTER;
+    }
+    if (!me->m_connectionPoint.sink.pUnk) {
+        return ERR_ECO_SUCCESS;
+    }
+    point = &me->m_connectionPoint.point;
+    result = point->pVTbl->EnumConnections(point, &pEnum);
+    if (result != ERR_ECO_SUCCESS) {
+        return result;
+    }
+    while (result == ERR_ECO_SUCCESS && pEnum->pVTbl->Next(pEnum, 1, &cd, 0) == ERR_ECO_SUCCESS) {
+        result = cd.pUnk->pVTbl->QueryInterface(cd.pUnk, &IID_IEcoLab1Events, (voidptr_t*)&pIEvents);
+        if (result == ERR_ECO_SUCCESS) {
+            result = pIEvents->pVTbl->OnIterationCompleted(pIEvents, step, weight);
+            pIEvents->pVTbl->Release(pIEvents);
+        }
+        cd.pUnk->pVTbl->Release(cd.pUnk);
+    }
+    pEnum->pVTbl->Release(pEnum);
+    return result;
 }
 
 static int16_t ECOCALLMETHOD CEcoLab1_CreateVector(
@@ -304,9 +338,6 @@ static int16_t CEcoLab1_OptimizeCore(
     if (outLoss != 0) {
         *outLoss = 0.0;
     }
-    if (pCMe != 0 && pCMe->m_active) {
-        return ERR_ECOLAB1_OPTIMIZATION_ACTIVE;
-    }
     if (pCMe == 0 || initial == 0 || loss == 0 || outWeights == 0 ||
         outIterations == 0 || outConverged == 0 || outLoss == 0) {
         return ERR_ECO_POINTER;
@@ -319,15 +350,12 @@ static int16_t CEcoLab1_OptimizeCore(
         gradientTolerance < 0.0) {
         return ERR_ECOLAB1_INVALID_ARGUMENT;
     }
-    CEcoLab1_AddRef(pCMe);
-    pCMe->m_active = 1;
     result = initial->pVTbl->GetSize(initial, &count);
     if (result != ERR_ECO_SUCCESS) {
-        goto Finish;
+        return result;
     }
     if (count == 0 || count > ((uint32_t)~(uint32_t)0) / sizeof(double_t)) {
-        result = ERR_ECOLAB1_INVALID_ARGUMENT;
-        goto Finish;
+        return ERR_ECOLAB1_INVALID_ARGUMENT;
     }
     pIMem = pCMe->m_pIMem;
     bytes = count * (uint32_t)sizeof(double_t);
@@ -336,8 +364,7 @@ static int16_t CEcoLab1_OptimizeCore(
     gradient = 0;
     resultVector = 0;
     if (weights == 0) {
-        result = ERR_ECO_OUTOFMEMORY;
-        goto Finish;
+        return ERR_ECO_OUTOFMEMORY;
     }
     result = ERR_ECO_SUCCESS;
     for (i = 0; i < count; ++i) {
@@ -359,10 +386,6 @@ static int16_t CEcoLab1_OptimizeCore(
     gradient = (double_t*)pIMem->pVTbl->Alloc(pIMem, bytes);
     if (gradient == 0) {
         result = ERR_ECO_OUTOFMEMORY;
-        goto Cleanup;
-    }
-    result = EcoEventsFire(pCMe, 0, count, weights);
-    if (result != ERR_ECO_SUCCESS) {
         goto Cleanup;
     }
     if (observer != 0) {
@@ -396,7 +419,7 @@ static int16_t CEcoLab1_OptimizeCore(
             weights[i] = trial[i];
         }
         ++iteration;
-        result = EcoEventsFire(pCMe, iteration, count, weights);
+        result = pCMe->Fire_OnIterationCompleted(pCMe, iteration, weights[0]);
         if (result != ERR_ECO_SUCCESS) {
             goto Cleanup;
         }
@@ -429,22 +452,16 @@ Cleanup:
         pIMem->pVTbl->Free(pIMem, trial);
     }
     pIMem->pVTbl->Free(pIMem, weights);
-Finish:
-    pCMe->m_active = 0;
-    CEcoLab1_Release(pCMe);
     return result;
 }
 
-static int16_t ECOCALLMETHOD CEcoLab1_Optimize(
-    IEcoArtificialIntelligence* me, IEcoVector* initial,
+static int16_t ECOCALLMETHOD CEcoLab1_9907DB59_Optimize(
+    IEcoArtificialIntelligencePtr_t me, IEcoVector* initial,
     EcoLossFunction loss, voidptr_t context, double_t learningRate,
     uint32_t maxIterations, double_t differenceStep,
     double_t gradientTolerance, IEcoVector** outWeights,
     uint32_t* outIterations, bool_t* outConverged, double_t* outLoss) {
-    CEcoLab1_9907DB59* pCMe = 0;
-    if (me != 0) {
-        pCMe = CEcoLab1_FromAI(me);
-    }
+    CEcoLab1_9907DB59* pCMe = (CEcoLab1_9907DB59*)me;
     return CEcoLab1_OptimizeCore(pCMe, initial, loss, context,
         learningRate, maxIterations, differenceStep, gradientTolerance,
         0, 0, outWeights, outIterations, outConverged, outLoss);
@@ -502,7 +519,6 @@ static int16_t ECOCALLMETHOD createCEcoLab1_9907DB59(
     if (me == 0 || pIUnkSystem == 0) {
         return ERR_ECO_POINTER;
     }
-    EcoEventsInit(me);
     if (pIUnkOuter != 0) {
         return ERR_ECO_NOAGGREGATION;
     }
@@ -516,9 +532,9 @@ static void ECOCALLMETHOD deleteCEcoLab1_9907DB59(
         return;
     }
     pIMem = me->m_pIMem;
-    EcoEventsClear(me);
-    if (me->m_Name != 0) {
-        pIMem->pVTbl->Free(pIMem, me->m_Name);
+    if (me->m_connectionPoint.sink.pUnk) {
+        IEcoConnectionPoint* point = &me->m_connectionPoint.point;
+        point->pVTbl->Unadvise(point, me->m_connectionPoint.sink.cCookie);
     }
     if (me->m_pISys != 0) {
         me->m_pISys->pVTbl->Release(me->m_pISys);
@@ -527,19 +543,12 @@ static void ECOCALLMETHOD deleteCEcoLab1_9907DB59(
     pIMem->pVTbl->Release(pIMem);
 }
 
-static IEcoLab1VTbl g_LegacyVTbl = {
-    CEcoLab1_LegacyQuery,
-    CEcoLab1_LegacyAddRef,
-    CEcoLab1_LegacyRelease,
-    CEcoLab1_MyFunction
-};
-
 static IEcoArtificialIntelligenceVTbl g_AIVTbl = {
     CEcoLab1_AIQuery,
     CEcoLab1_AIAddRef,
     CEcoLab1_AIRelease,
     CEcoLab1_CreateVector,
-    CEcoLab1_Optimize
+    CEcoLab1_9907DB59_Optimize
 };
 
 static IEcoOptimizationTraceVTbl g_TraceVTbl = {
@@ -550,16 +559,15 @@ static IEcoOptimizationTraceVTbl g_TraceVTbl = {
 };
 
 CEcoLab1_9907DB59 g_xCEcoLab1_9907DB59 = {
-    &g_LegacyVTbl,
     &g_AIVTbl,
     &g_TraceVTbl,
+    {&g_ContainerVTbl},
+    {{&g_EcoLab1ConnectionPointVTbl}, {0, 0}},
+    CEcoLab1_9907DB59_IEcoLab1Events_Fire_OnIterationCompleted,
     initCEcoLab1_9907DB59,
     createCEcoLab1_9907DB59,
     deleteCEcoLab1_9907DB59,
     1,
     0,
-    0,
-    0,
-    0,
-    {0}
+    0
 };
